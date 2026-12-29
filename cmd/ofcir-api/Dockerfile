@@ -1,4 +1,4 @@
-FROM golang:1.26-alpine
+FROM golang:1.27-alpine
 RUN mkdir /ofcir
 ADD . /ofcir
 WORKDIR /ofcir
