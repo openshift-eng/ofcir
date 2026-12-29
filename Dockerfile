@@ -1,12 +1,18 @@
+# Use an explicit Go toolchain instead of the distro-provided version
+FROM golang:1.27 as golang
+
 # Build the manager binary using CentOS Stream 9 as the base image
 FROM quay.io/centos/centos:stream9 as builder
+
+COPY --from=golang /usr/local/go /usr/local/go
+ENV PATH="/usr/local/go/bin:${PATH}"
 
 WORKDIR /workspace
 
 # Install necessary tools and dependencies in a single RUN command to minimize image layers
 RUN dnf -y install epel-release && \
     dnf config-manager --set-enabled crb && \
-    dnf -y install gcc glibc-devel glibc-headers libvirt-devel go && \
+    dnf -y install gcc glibc-devel glibc-headers libvirt-devel && \
     dnf clean all
 
 # Copy the Go Modules manifests
@@ -30,7 +36,7 @@ RUN CGO_ENABLED=1 go build -a -o ofcir-operator main.go
 RUN CGO_ENABLED=0 go build -a -o ofcir-api cmd/ofcir-api/main.go
 
 # Cleanup
-RUN dnf remove -y gcc glibc-devel glibc-headers libvirt-devel go && \
+RUN dnf remove -y gcc glibc-devel glibc-headers libvirt-devel && \
     dnf clean all && \
     rm -rf /var/cache/yum
 
